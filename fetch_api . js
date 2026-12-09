@@ -1,0 +1,95 @@
+
+// 1. STORE THE API BASE URL
+const API_URL = "YOUR_API_BASE_URL";
+
+
+// 2. GET ALL BOOKS USING .THEN()
+fetch(API_URL + "/books")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Failed to get books");
+        }
+        return response.json();
+    })
+    .then(books => {
+        console.log(books);
+    })
+    .catch(error => {
+        console.log("Something went wrong: " + error.message);
+    });
+
+
+// 3. GET ALL BOOKS USING ASYNC/AWAIT
+async function getBooks() {
+    try {
+        let response = await fetch(API_URL + "/books");
+
+        if (!response.ok) {
+            throw new Error("Failed to get books");
+        }
+
+        let books = await response.json();
+
+        console.log(books);
+
+    } catch (error) {
+        console.log("Could not get books: " + error.message);
+    }
+}
+
+getBooks();
+
+
+// 4. GET ONE BOOK BY ID
+async function getBook(id) {
+    try {
+        let response = await fetch(API_URL + "/books/" + id);
+
+        if (!response.ok) {
+            throw new Error("Book not found");
+        }
+
+        let book = await response.json();
+
+        console.log(`Title: ${book.title}, Year: ${book.year}`);
+
+    } catch (error) {
+        console.log("Could not get book: " + error.message);
+    }
+}
+
+getBook(1);
+
+
+// 5. TEST AN ERROR USING BOOK 999
+getBook(999);
+
+
+// 6. TRY...CATCH IS ALREADY USED ABOVE
+// It catches errors and displays friendly messages.
+
+
+// 7. GET AUTHORS AND MEMBERS AT THE SAME TIME
+async function getAuthorsAndMembers() {
+    try {
+        let responses = await Promise.all([
+            fetch(API_URL + "/authors"),
+            fetch(API_URL + "/members")
+        ]);
+
+        if (!responses[0].ok || !responses[1].ok) {
+            throw new Error("Could not fetch authors or members");
+        }
+
+        let authors = await responses[0].json();
+        let members = await responses[1].json();
+
+        console.log("Authors:", authors);
+        console.log("Members:", members);
+
+    } catch (error) {
+        console.log("Something went wrong: " + error.message);
+    }
+}
+
+getAuthorsAndMembers();
