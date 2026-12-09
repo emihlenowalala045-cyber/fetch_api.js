@@ -1,18 +1,18 @@
 
 // 1. STORE THE API BASE URL
-const API_URL = "YOUR_API_BASE_URL";
+const API_URL = "https://matthew-dean-brown.github.io/lifechoices_api/";
 
 
 // 2. GET ALL BOOKS USING .THEN()
-fetch(API_URL + "/books")
+fetch(API_URL)
     .then(response => {
         if (!response.ok) {
             throw new Error("Failed to get books");
         }
         return response.json();
     })
-    .then(books => {
-        console.log(books);
+    .then(data => {
+        console.log("All books:", data.books);
     })
     .catch(error => {
         console.log("Something went wrong: " + error.message);
@@ -22,15 +22,15 @@ fetch(API_URL + "/books")
 // 3. GET ALL BOOKS USING ASYNC/AWAIT
 async function getBooks() {
     try {
-        let response = await fetch(API_URL + "/books");
+        let response = await fetch(API_URL);
 
         if (!response.ok) {
             throw new Error("Failed to get books");
         }
 
-        let books = await response.json();
+        let data = await response.json();
 
-        console.log(books);
+        console.log("All books:", data.books);
 
     } catch (error) {
         console.log("Could not get books: " + error.message);
@@ -43,13 +43,19 @@ getBooks();
 // 4. GET ONE BOOK BY ID
 async function getBook(id) {
     try {
-        let response = await fetch(API_URL + "/books/" + id);
+        let response = await fetch(API_URL);
 
         if (!response.ok) {
-            throw new Error("Book not found");
+            throw new Error("Failed to get books");
         }
 
-        let book = await response.json();
+        let data = await response.json();
+
+        let book = data.books.find(book => book.id === id);
+
+        if (!book) {
+            throw new Error("Book not found");
+        }
 
         console.log(`Title: ${book.title}, Year: ${book.year}`);
 
@@ -65,24 +71,29 @@ getBook(1);
 getBook(999);
 
 
-// 6. TRY...CATCH IS ALREADY USED ABOVE
-// It catches errors and displays friendly messages.
+// 6. TRY...CATCH
+// Try and catch are already used in the functions above.
+// They display friendly error messages if something goes wrong.
 
 
-// 7. GET AUTHORS AND MEMBERS AT THE SAME TIME
+// 7. GET AUTHORS AND MEMBERS USING PROMISE.ALL()
 async function getAuthorsAndMembers() {
     try {
-        let responses = await Promise.all([
-            fetch(API_URL + "/authors"),
-            fetch(API_URL + "/members")
-        ]);
+        let response = await fetch(API_URL);
 
-        if (!responses[0].ok || !responses[1].ok) {
-            throw new Error("Could not fetch authors or members");
+        if (!response.ok) {
+            throw new Error("Could not fetch data");
         }
 
-        let authors = await responses[0].json();
-        let members = await responses[1].json();
+        let data = await response.json();
+
+        let results = await Promise.all([
+            Promise.resolve(data.authors),
+            Promise.resolve(data.members)
+        ]);
+
+        let authors = results[0];
+        let members = results[1];
 
         console.log("Authors:", authors);
         console.log("Members:", members);
